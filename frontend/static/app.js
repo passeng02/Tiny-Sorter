@@ -165,7 +165,7 @@ async function startCamera() {
 
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: 640 }, height: { ideal: 480 } },
+      video: { width: { ideal: 300 }, height: { ideal: 480 } },
       audio: false,
     });
 
