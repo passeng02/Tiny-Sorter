@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Classifier</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">
+        <span class="logo-icon">▶</span>
+        <h1>Video Classifier</h1>
+      </div>
+      <p class="subtitle">Real-time video classification with your Teachable Machine model</p>
+    </header>
+
+    <section class="config-panel">
+      <h2>Teachable Machine Model</h2>
+      <p class="config-hint">
+        Paste the model link from
+        <a href="https://teachablemachine.withgoogle.com/" target="_blank" rel="noopener">Teachable Machine</a>
+        (Export → Upload → shareable link).
+      </p>
+      <div class="config-row">
+        <input
+          type="url"
+          id="model-url"
+          class="config-input"
+          placeholder="https://teachablemachine.withgoogle.com/models/your-model-id/"
+        />
+        <button id="load-model-btn" class="btn btn-primary">Load Model</button>
+      </div>
+      <p id="model-status" class="model-status">No model loaded</p>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="live">Live Camera</button>
+      <button class="tab" data-tab="upload">Upload Video</button>
+    </nav>
+
+    <main>
+      <section id="tab-live" class="tab-panel active">
+        <div class="live-layout">
+          <div class="video-container">
+            <video id="webcam" autoplay playsinline muted></video>
+            <div id="live-overlay" class="overlay hidden">
+              <span id="live-label" class="overlay-label"></span>
+              <span id="live-confidence" class="overlay-confidence"></span>
+            </div>
+            <div id="camera-placeholder" class="placeholder">
+              <span>📷</span>
+              <p>Load a model, then start the camera</p>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button id="start-btn" class="btn btn-primary" disabled>Start Camera</button>
+            <button id="stop-btn" class="btn btn-secondary" disabled>Stop</button>
+            <span id="status-badge" class="badge badge-idle">Idle</span>
+          </div>
+
+          <button id="connectBtn">Connect Arduino</button>
+        </div>
+      </section>
+
+      <section id="tab-upload" class="tab-panel">
+        <div class="upload-layout">
+          <div id="drop-zone" class="drop-zone" tabindex="0">
+            <input type="file" id="file-input" accept="video/*" hidden />
+            <span class="drop-icon">🎬</span>
+            <p>Drag & drop a video file here</p>
+            <p class="drop-hint">or click to browse (MP4, WebM, MOV)</p>
+          </div>
+
+          <div id="upload-progress" class="progress hidden">
+            <div class="progress-bar"></div>
+            <span class="progress-text">Analyzing video…</span>
+          </div>
+
+          <div id="upload-results" class="predictions-panel hidden">
+            <h2>Video Classification Results</h2>
+            <p id="frames-info" class="frames-info"></p>
+            <ul id="upload-predictions" class="prediction-list"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
