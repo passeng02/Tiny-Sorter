@@ -12,7 +12,7 @@ STATIC_DIR = Path(__file__).parent.parent / "frontend" / "static"
 # export TM_MODEL_URL="https://teachablemachine.withgoogle.com/models/your-model-id/"
 DEFAULT_TM_MODEL_URL = os.environ.get("TM_MODEL_URL", "").strip()
 
-app = FastAPI(title="Video Classifier")
+app = FastAPI(title="Tiny Sorter")
 
 app.add_middleware(
     CORSMiddleware,
