@@ -1,6 +1,8 @@
-# Video Classifier
+# Tiny Sorter Web App
 
-Real-time video classification web app powered by **Teachable Machine**. Train a custom image model at [teachablemachine.withgoogle.com](https://teachablemachine.withgoogle.com/), paste your model link, and classify live webcam video or uploaded files.
+Real-time video classification web app powered by **Teachable Machine**. Train a custom image model at [teachablemachine.withgoogle.com](https://teachablemachine.withgoogle.com/), paste your model link, classify live webcam video. Connect your Arduino Uno board with source code to see your Tiny Sorter come to life!
+
+
 
 ## Quick Start
 
@@ -8,6 +10,10 @@ Real-time video classification web app powered by **Teachable Machine**. Train a
 cd backend
 pip install -r requirements.txt
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
+```Arduino Code
+The .ino file for the Arduino to work is provided in the
+folder Arduino-Code.
 ```
 
 Open [http://localhost:8000](http://localhost:8000).
@@ -31,7 +37,6 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 
 - **Teachable Machine API** — uses the official `@teachablemachine/image` library (TensorFlow.js)
 - **Live Camera** — runs inference in the browser (~3 fps) with label overlay
-- **Upload Video** — samples frames and aggregates top class scores
 - **URL persistence** — your model link is saved in browser localStorage
 
 ## Architecture
@@ -59,10 +64,12 @@ Teachable Machine does not provide a hosted REST API. Inference runs in the brow
 ## Project Structure
 
 ```
-video-classifier/
+TINY-SORTER/
+├── Arduino-Code
+│   ├── servo-serial.ino
 ├── backend/
 │   ├── main.py          # FastAPI static server
-│   ├── requirements.txt
-│   └── static/          # Frontend (HTML/CSS/JS + TM library)
+│   └── requirements.txt
+├── frontend/ static/    # Frontend (HTML/CSS/JS + TM library)
 └── README.md
 ```
