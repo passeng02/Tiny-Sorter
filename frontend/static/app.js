@@ -165,7 +165,7 @@ async function startCamera() {
 
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: 300 }, height: { ideal: 480 } },
+      video: { width: { ideal: 640 }, height: { ideal: 480 } },
       audio: false,
     });
 
@@ -217,34 +217,83 @@ async function analyzeVideo(file) {
     throw new Error("Video has no readable duration");
   }
 
-  const sampleInterval = 0.2;
-  const labelScores = {};
+  const sampleInterval = 0.5;
+  const windowSize = 5; // number of frames in sliding window
+
+  const framePredictions = [];
+  const windowVotes = {};
   let framesProcessed = 0;
 
   for (let t = 0; t < duration; t += sampleInterval) {
-    video.currentTime = t;
-    await new Promise((resolve) => {
-      video.onseeked = () => resolve();
-    });
+  video.currentTime = t;
 
-    const raw = await model.predict(video, false);
-    for (const p of raw) {
-      const conf = p.probability * 100;
-      labelScores[p.className] = Math.max(labelScores[p.className] || 0, conf);
+  await new Promise((resolve) => {
+    video.onseeked = resolve;
+  });
+
+  const raw = await model.predict(video, false);
+
+  // Find highest-confidence class for current frame
+  let bestClass = null;
+  let bestConfidence = -1;
+
+  for (const p of raw) {
+    const conf = p.probability;
+
+    if (conf > bestConfidence) {
+      bestConfidence = conf;
+      bestClass = p.className;
     }
-    framesProcessed += 1;
   }
 
-  URL.revokeObjectURL(video.src);
+  // Store frame-level prediction
+  framePredictions.push(bestClass);
 
-  const predictions = Object.entries(labelScores)
-    .map(([label, confidence]) => ({
-      label,
-      confidence: Math.round(confidence * 100) / 100,
-    }))
-    .sort((a, b) => b.confidence - a.confidence);
+  // Sliding window voting
+  if (framePredictions.length >= windowSize) {
+    const window = framePredictions.slice(-windowSize);
 
-  return { frames_analyzed: framesProcessed, predictions };
+    const counts = {};
+
+    for (const cls of window) {
+      counts[cls] = (counts[cls] || 0) + 1;
+    }
+
+    // Majority vote in current window
+    let majorityClass = null;
+    let majorityCount = 0;
+
+    for (const [cls, count] of Object.entries(counts)) {
+      if (count > majorityCount) {
+        majorityCount = count;
+        majorityClass = cls;
+      }
+    }
+
+    windowVotes[majorityClass] =
+      (windowVotes[majorityClass] || 0) + 1;
+  }
+
+  framesProcessed++;
+}
+  const predictions = Object.entries(windowVotes)
+  .map(([label, votes]) => ({
+    label,
+    votes,
+    percentage:
+      Math.round((votes / Object.values(windowVotes)
+        .reduce((a, b) => a + b, 0)) * 10000) / 100
+  }))
+  .sort((a, b) => b.votes - a.votes);
+
+  return {
+    frames_analyzed: framesProcessed,
+    windows_analyzed: Math.max(
+    0,
+    framesProcessed - windowSize + 1
+  ),
+  predictions
+  };
 }
 
 // Tab switching
